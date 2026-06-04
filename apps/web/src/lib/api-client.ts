@@ -22,8 +22,9 @@ async function request<T>(
   if (res.status === 401) {
     if (typeof window !== "undefined") {
       localStorage.removeItem("accessToken");
+      window.location.href = "/login";
     }
-    window.location.href = "/login";
+    throw new Error("未授权");
   }
 
   const json = await res.json();
@@ -44,6 +45,9 @@ export const api = {
   },
   put<T = unknown>(url: string, body?: unknown) {
     return request<T>(url, { method: "PUT", body: JSON.stringify(body) });
+  },
+  patch<T = unknown>(url: string, body?: unknown) {
+    return request<T>(url, { method: "PATCH", body: JSON.stringify(body) });
   },
   delete<T = unknown>(url: string) {
     return request<T>(url, { method: "DELETE" });
