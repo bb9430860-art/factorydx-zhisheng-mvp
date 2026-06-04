@@ -12,6 +12,15 @@
   "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
     "prisma": "^5.22.0"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed-dev.ts"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/node": "^20.19.41",
+    "ts-node": "^10.9.2"
   }
 }
