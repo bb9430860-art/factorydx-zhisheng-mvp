@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { ClientAuthProvider } from './client-auth-provider';
 
 export const metadata: Metadata = {
   title: 'FactoryDX MVP',
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        <ClientAuthProvider>{children}</ClientAuthProvider>
+      </body>
     </html>
   );
 }

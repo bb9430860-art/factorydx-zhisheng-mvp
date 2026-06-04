@@ -8,8 +8,9 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "db:reset": "cd packages/database && npx prisma migrate reset --force",
-    "db:seed:dev": "cd packages/database && npx prisma db seed"
+    "db:reset": "pnpm --filter database exec prisma migrate reset --force",
+    "db:seed:dev": "pnpm --filter database exec prisma db seed",
+    "db:seed:demo": "pnpm --filter database exec ts-node prisma/seed-demo.ts"
   },
   "keywords": [],
   "author": "",

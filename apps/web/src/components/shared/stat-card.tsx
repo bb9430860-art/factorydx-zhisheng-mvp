@@ -1,0 +1,1 @@
+export function StatCard({ label, value, onClick }: { label: string; value: string | number; onClick?: () => void }) { return (<div className={"bg-white rounded-lg border p-4 "+(onClick?"cursor-pointer hover:shadow-md":"")} onClick={onClick}><p className="text-sm text-gray-500">{label}</p><p className="text-2xl font-bold mt-1">{value}</p></div>); }

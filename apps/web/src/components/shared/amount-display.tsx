@@ -1,0 +1,1 @@
+export function AmountDisplay({ value, className }: { value: string; className?: string }) { const num = parseFloat(value); const formatted = isNaN(num) ? value : "¥"+num.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}); return <span className={className||""}>{formatted}</span>; }
