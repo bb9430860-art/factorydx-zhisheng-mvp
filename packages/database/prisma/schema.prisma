@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model organizations {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model departments {
+  id        String   @id @default(cuid())
+  orgId     String
+  parentId  String?
+  name      String
+  sortOrder Int      @default(0)
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model users {
+  id           String   @id @default(cuid())
+  orgId        String
+  deptId       String?
+  name         String
+  phone        String
+  loginId      String
+  passwordHash String
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model roles {
+  id          String   @id @default(cuid())
+  orgId       String?
+  name        String
+  code        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model user_roles {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@id([userId, roleId])
+}
+
+model permissions {
+  id          String   @id @default(cuid())
+  code        String
+  name        String
+  description String?
+  moduleId    String?
+  action      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model role_permissions {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@id([roleId, permissionId])
+}
+
+model menus {
+  id        String   @id @default(cuid())
+  parentId  String?
+  name      String
+  path      String?
+  icon      String?
+  moduleId  String?
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model role_menus {
+  roleId    String
+  menuId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@id([roleId, menuId])
+}
+
+model customers {
+  id            String    @id @default(cuid())
+  orgId         String
+  name          String
+  contactPerson String?
+  contactPhone  String?
+  contactEmail  String?
+  source        String?
+  type          String?
+  customData    Json?
+  remark        String?
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model projects {
+  id                String    @id @default(cuid())
+  orgId             String
+  customerId        String
+  responsibleUserId String?
+  name              String
+  code              String
+  type              String?
+  location          String?
+  deliveryDate      DateTime?
+  status            String    @default("draft")
+  amount            Decimal?  @db.Decimal(12,2)
+  customData        Json?
+  remark            String?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model project_files {
+  id           String   @id @default(cuid())
+  projectId    String
+  uploadedById String
+  fileName     String
+  fileUrl      String
+  fileType     String
+  fileSize     Int?
+  mimeType     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model quotations {
+  id              String    @id @default(cuid())
+  orgId           String
+  projectId       String
+  quotationNo     String
+  materialCost    Decimal   @default(0) @db.Decimal(12,2)
+  laborEstimate   Decimal   @default(0) @db.Decimal(12,2)
+  freightCost     Decimal   @default(0) @db.Decimal(12,2)
+  outsourcingCost Decimal   @default(0) @db.Decimal(12,2)
+  quotedAmount    Decimal   @db.Decimal(12,2)
+  status          String    @default("draft")
+  approvedById    String?
+  approvedAt      DateTime?
+  rejectedReason  String?
+  remark          String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model approval_requests {
+  id            String   @id @default(cuid())
+  orgId         String
+  targetType    String
+  targetId      String
+  title         String
+  summary       String?
+  status        String   @default("pending")
+  priority      String   @default("normal")
+  submittedById String
+  submittedAt   DateTime @default(now())
+  decidedAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model approval_steps {
+  id                String   @id @default(cuid())
+  approvalRequestId String
+  stepOrder         Int
+  approverId        String
+  status            String   @default("pending")
+  comment           String?
+  actedAt           DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model production_templates {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  productType String?
+  stepsConfig Json
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model production_tasks {
+  id               String    @id @default(cuid())
+  orgId            String
+  projectId        String
+  templateId       String?
+  name             String
+  status           String    @default("todo")
+  plannedStartDate DateTime?
+  plannedEndDate   DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  remark           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model process_steps {
+  id               String    @id @default(cuid())
+  productionTaskId String
+  stepOrder        Int
+  name             String
+  departmentId     String?
+  assignedToId     String?
+  status           String    @default("pending")
+  requirePhoto     Boolean   @default(false)
+  estimatedHours   Decimal?  @db.Decimal(5,2)
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model process_feedbacks {
+  id              String   @id @default(cuid())
+  processStepId   String
+  submittedById   String
+  feedbackType    String
+  content         String?
+  photos          Json      @default("[]")
+  hasAbnormality  Boolean   @default(false)
+  abnormalityDesc String?
+  submittedAt     DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model quality_checklist_templates {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  productType String?
+  items       Json
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model quality_checks {
+  id            String    @id @default(cuid())
+  projectId     String
+  templateId    String?
+  processStepId String?
+  status        String    @default("pending")
+  inspectedById String?
+  inspectedAt   DateTime?
+  overallRemark String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model quality_check_items {
+  id             String   @id @default(cuid())
+  qualityCheckId String
+  itemLabel      String
+  itemCategory   String?
+  result         String   @default("pending")
+  photoUrls      Json?
+  remark         String?
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model receivables {
+  id          String   @id @default(cuid())
+  orgId       String
+  projectId   String
+  totalAmount Decimal  @db.Decimal(12,2)
+  paidAmount  Decimal  @default(0) @db.Decimal(12,2)
+  dueDate     DateTime?
+  status      String   @default("unpaid")
+  remark      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model payments {
+  id            String   @id @default(cuid())
+  receivableId  String
+  amount        Decimal  @db.Decimal(12,2)
+  paymentMethod String?
+  paymentDate   DateTime
+  receivedById  String?
+  remark        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model activity_logs {
+  id         String   @id @default(cuid())
+  orgId      String
+  userId     String?
+  module     String
+  action     String
+  targetType String?
+  targetId   String?
+  detail     Json?
+  createdAt  DateTime @default(now())
+}
