@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -15,6 +20,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Mobile sidebar via Sheet */}
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
         <SheetContent side="left" className="w-60 p-0 pt-0">
+          <SheetTitle className="sr-only">移动端导航</SheetTitle>
+          <SheetDescription className="sr-only">
+            打开左侧菜单以切换系统页面。
+          </SheetDescription>
           <Sidebar />
         </SheetContent>
       </Sheet>
