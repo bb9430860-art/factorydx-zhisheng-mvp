@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppLayout } from "@/components/layout/app-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -149,8 +148,7 @@ export default function ProjectNewPage() {
   };
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">新建项目</h1>
           <p className="mt-1 text-sm text-gray-500">使用 Day 4B Projects API 创建项目，并支持快速新建客户。</p>
@@ -209,7 +207,6 @@ export default function ProjectNewPage() {
             </form>
           </CardContent>
         </Card>
-      </div>
-    </AppLayout>
+    </div>
   );
 }

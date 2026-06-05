@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { AppLayout } from "@/components/layout/app-layout";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -91,8 +90,7 @@ export default function ProjectDetailPage() {
   };
 
   return (
-    <AppLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">项目详情</h1>
           <p className="mt-1 text-sm text-gray-500">展示项目信息、状态流转和 Day 4C 文件占位。</p>
@@ -170,7 +168,6 @@ export default function ProjectDetailPage() {
             </Card>
           </>
         )}
-      </div>
-    </AppLayout>
+    </div>
   );
 }
