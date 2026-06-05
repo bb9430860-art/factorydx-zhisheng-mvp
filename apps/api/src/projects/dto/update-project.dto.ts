@@ -41,5 +41,6 @@ export class UpdateProjectDto {
   @IsOptional()
   @Transform(trimString)
   @IsString()
+  @IsNotEmpty()
   responsibleUserId?: string | null;
 }

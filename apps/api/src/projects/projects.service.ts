@@ -52,6 +52,39 @@ export class ProjectsService {
     return customer;
   }
 
+  private async ensureResponsibleUserExists(responsibleUserId: string | null | undefined) {
+    if (responsibleUserId === undefined || responsibleUserId === null) {
+      return;
+    }
+
+    const user = await this.prisma.users.findFirst({
+      where: {
+        id: responsibleUserId,
+        orgId: this.defaultOrgId,
+      },
+    });
+
+    if (!user) {
+      throw new BadRequestException("负责人不存在");
+    }
+  }
+
+  private async ensureProjectCodeAvailable(code: string, excludeProjectId?: string) {
+    // MVP service-level protection only; this does not replace a DB unique constraint.
+    const existingProject = await this.prisma.projects.findFirst({
+      where: {
+        orgId: this.defaultOrgId,
+        code,
+        deletedAt: null,
+        ...(excludeProjectId ? { id: { not: excludeProjectId } } : {}),
+      },
+    });
+
+    if (existingProject) {
+      throw new ConflictException("项目编号已存在");
+    }
+  }
+
   private async attachCustomer<T extends { customerId: string }>(project: T) {
     const customer = await this.prisma.customers.findFirst({
       where: {
@@ -166,6 +199,8 @@ export class ProjectsService {
 
   async create(data: CreateProjectDto) {
     await this.ensureCustomerExists(data.customerId);
+    await this.ensureProjectCodeAvailable(data.code);
+    await this.ensureResponsibleUserExists(data.responsibleUserId);
 
     const project = await this.prisma.projects.create({
       data: {
@@ -187,8 +222,16 @@ export class ProjectsService {
   async update(id: string, data: UpdateProjectDto) {
     await this.findOne(id);
 
-    if (data.customerId) {
+    if (data.customerId !== undefined) {
       await this.ensureCustomerExists(data.customerId);
+    }
+
+    if (data.code !== undefined) {
+      await this.ensureProjectCodeAvailable(data.code, id);
+    }
+
+    if (data.responsibleUserId !== undefined) {
+      await this.ensureResponsibleUserExists(data.responsibleUserId);
     }
 
     const updateData: Record<string, unknown> = {};

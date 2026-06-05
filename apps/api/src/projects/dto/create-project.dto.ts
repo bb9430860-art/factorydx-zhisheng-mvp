@@ -38,5 +38,6 @@ export class CreateProjectDto {
   @IsOptional()
   @Transform(trimString)
   @IsString()
+  @IsNotEmpty()
   responsibleUserId?: string;
 }
