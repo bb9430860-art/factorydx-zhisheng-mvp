@@ -5,6 +5,9 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { CreateProjectDto } from "./dto/create-project.dto";
+import { QueryProjectsDto } from "./dto/query-projects.dto";
+import { UpdateProjectDto } from "./dto/update-project.dto";
 
 const PROJECT_STATUS_TRANSITIONS: Record<string, string[]> = {
   draft: ["quoting"],
@@ -22,11 +25,6 @@ export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly defaultOrgId = "org-zhisheng";
-
-  private toPositiveInt(value: string | undefined, fallback: number) {
-    const parsed = Number.parseInt(value || "", 10);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-  }
 
   private toDate(value?: string | Date | null) {
     if (!value) return undefined;
@@ -108,15 +106,9 @@ export class ProjectsService {
     }));
   }
 
-  async findAll(query: {
-    customerId?: string;
-    status?: string;
-    keyword?: string;
-    page?: string;
-    pageSize?: string;
-  }) {
-    const page = this.toPositiveInt(query.page, 1);
-    const pageSize = this.toPositiveInt(query.pageSize, 20);
+  async findAll(query: QueryProjectsDto) {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
     const skip = (page - 1) * pageSize;
     const keyword = query.keyword?.trim();
 
@@ -172,15 +164,7 @@ export class ProjectsService {
     return this.attachCustomer(project);
   }
 
-  async create(data: {
-    customerId: string;
-    name: string;
-    code: string;
-    type?: string;
-    location?: string;
-    deliveryDate?: string;
-    responsibleUserId?: string;
-  }) {
+  async create(data: CreateProjectDto) {
     await this.ensureCustomerExists(data.customerId);
 
     const project = await this.prisma.projects.create({
@@ -200,18 +184,7 @@ export class ProjectsService {
     return this.attachCustomer(project);
   }
 
-  async update(
-    id: string,
-    data: {
-      customerId?: string;
-      name?: string;
-      code?: string;
-      type?: string;
-      location?: string;
-      deliveryDate?: string | null;
-      responsibleUserId?: string | null;
-    },
-  ) {
+  async update(id: string, data: UpdateProjectDto) {
     await this.findOne(id);
 
     if (data.customerId) {
