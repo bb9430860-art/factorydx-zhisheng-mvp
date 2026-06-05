@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { api } from "@/lib/api-client";
 
 interface User {
@@ -33,6 +40,8 @@ interface AuthState {
   permissions: string[];
   menus: MenuNode[];
   isAuthenticated: boolean;
+  authRestoring: boolean;
+  isAuthReady: boolean;
 }
 
 interface AuthContextValue extends AuthState {
@@ -42,14 +51,80 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+type MeResponse = {
+  user: User;
+  roles: Role[];
+  permissions: string[];
+  menus: MenuNode[];
+};
+
+const emptyAuthState = {
+  user: null,
+  roles: [],
+  permissions: [],
+  menus: [],
+  isAuthenticated: false,
+};
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const restoreStartedRef = useRef(false);
   const [state, setState] = useState<AuthState>({
-    user: null,
-    roles: [],
-    permissions: [],
-    menus: [],
-    isAuthenticated: false,
+    ...emptyAuthState,
+    authRestoring: true,
+    isAuthReady: false,
   });
+
+  const applyMe = useCallback((me: MeResponse) => {
+    setState({
+      user: me.user,
+      roles: me.roles,
+      permissions: me.permissions,
+      menus: me.menus,
+      isAuthenticated: true,
+      authRestoring: false,
+      isAuthReady: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (restoreStartedRef.current) return;
+    restoreStartedRef.current = true;
+
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+      setState({
+        ...emptyAuthState,
+        authRestoring: false,
+        isAuthReady: true,
+      });
+      return;
+    }
+
+    let cancelled = false;
+    const restore = async () => {
+      try {
+        const me = await api.get<MeResponse>("/auth/me");
+        if (!cancelled) {
+          applyMe(me);
+        }
+      } catch {
+        localStorage.removeItem("accessToken");
+        if (!cancelled) {
+          setState({
+            ...emptyAuthState,
+            authRestoring: false,
+            isAuthReady: true,
+          });
+        }
+      }
+    };
+
+    void restore();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyMe]);
 
   const login = useCallback(async (loginId: string, password: string) => {
     const result = await api.post<{ accessToken: string }>("/auth/login", {
@@ -58,30 +133,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     localStorage.setItem("accessToken", result.accessToken);
 
-    const me = await api.get<{
-      user: User;
-      roles: Role[];
-      permissions: string[];
-      menus: MenuNode[];
-    }>("/auth/me");
-
-    setState({
-      user: me.user,
-      roles: me.roles,
-      permissions: me.permissions,
-      menus: me.menus,
-      isAuthenticated: true,
-    });
-  }, []);
+    const me = await api.get<MeResponse>("/auth/me");
+    applyMe(me);
+  }, [applyMe]);
 
   const logout = useCallback(() => {
     localStorage.removeItem("accessToken");
     setState({
-      user: null,
-      roles: [],
-      permissions: [],
-      menus: [],
-      isAuthenticated: false,
+      ...emptyAuthState,
+      authRestoring: false,
+      isAuthReady: true,
     });
   }, []);
 

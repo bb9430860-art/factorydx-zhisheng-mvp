@@ -2,22 +2,39 @@ const BASE_URL: string =
   (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_API_BASE_URL) ||
   "http://localhost:3001/api";
 
+type ApiRequestOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+};
+
+function isFormDataBody(body: unknown): body is FormData {
+  return typeof FormData !== "undefined" && body instanceof FormData;
+}
+
 async function request<T>(
   url: string,
-  options: RequestInit = {}
+  options: ApiRequestOptions = {}
 ): Promise<T> {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  const { body, headers: optionHeaders, ...restOptions } = options;
+  const isFormData = isFormDataBody(body);
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(options.headers as Record<string, string>),
-  };
+  const headers = new Headers(optionHeaders);
+  if (body !== undefined && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${BASE_URL}${url}`, { ...options, headers });
+  const requestBody =
+    body === undefined ? undefined : isFormData ? body : JSON.stringify(body);
+
+  const res = await fetch(`${BASE_URL}${url}`, {
+    ...restOptions,
+    headers,
+    body: requestBody,
+  });
 
   if (res.status === 401) {
     if (typeof window !== "undefined") {
@@ -41,13 +58,13 @@ export const api = {
     return request<T>(url, { method: "GET" });
   },
   post<T = unknown>(url: string, body?: unknown) {
-    return request<T>(url, { method: "POST", body: JSON.stringify(body) });
+    return request<T>(url, { method: "POST", body });
   },
   put<T = unknown>(url: string, body?: unknown) {
-    return request<T>(url, { method: "PUT", body: JSON.stringify(body) });
+    return request<T>(url, { method: "PUT", body });
   },
   patch<T = unknown>(url: string, body?: unknown) {
-    return request<T>(url, { method: "PATCH", body: JSON.stringify(body) });
+    return request<T>(url, { method: "PATCH", body });
   },
   delete<T = unknown>(url: string) {
     return request<T>(url, { method: "DELETE" });
