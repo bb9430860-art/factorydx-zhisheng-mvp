@@ -142,28 +142,36 @@ async function main() {
   // 8. Menus (idempotent)
   const menuData = [
     { id: 'menu-dashboard', parentId: null, name: '工作台', path: null, icon: null, sortOrder: 1 },
-    { id: 'menu-boss', parentId: 'menu-dashboard', name: '驾驶舱', path: '/dashboard/boss', icon: null, sortOrder: 10 },
+    { id: 'menu-boss', parentId: 'menu-dashboard', name: '老板驾驶舱', path: '/dashboard/boss', icon: null, sortOrder: 10 },
     { id: 'menu-board', parentId: 'menu-dashboard', name: '项目看板', path: '/dashboard/project-board', icon: null, sortOrder: 20 },
-    { id: 'menu-projects', parentId: null, name: '项目', path: null, icon: null, sortOrder: 100 },
-    { id: 'menu-project-list', parentId: 'menu-projects', name: '项目列表', path: '/projects', icon: null, sortOrder: 10 },
-    { id: 'menu-customers', parentId: null, name: '客户', path: null, icon: null, sortOrder: 200 },
-    { id: 'menu-customer-list', parentId: 'menu-customers', name: '客户列表', path: '/customers', icon: null, sortOrder: 10 },
+    { id: 'menu-business', parentId: null, name: '业务管理', path: null, icon: null, sortOrder: 100 },
+    { id: 'menu-customer-list', parentId: 'menu-business', name: '客户管理', path: '/customers', icon: null, sortOrder: 10 },
+    { id: 'menu-project-list', parentId: 'menu-business', name: '项目列表', path: '/projects', icon: null, sortOrder: 20 },
+    { id: 'menu-project-new', parentId: 'menu-business', name: '新建项目', path: '/projects/new', icon: null, sortOrder: 30 },
+    { id: 'menu-projects', parentId: null, name: '项目', path: null, icon: null, sortOrder: 900 },
+    { id: 'menu-customers', parentId: null, name: '客户', path: null, icon: null, sortOrder: 910 },
     { id: 'menu-quotations', parentId: null, name: '报价', path: null, icon: null, sortOrder: 300 },
     { id: 'menu-quotation-list', parentId: 'menu-quotations', name: '报价列表', path: '/quotations', icon: null, sortOrder: 10 },
-    { id: 'menu-approvals', parentId: null, name: '审批', path: null, icon: null, sortOrder: 400 },
+    { id: 'menu-approvals', parentId: null, name: '审批管理', path: null, icon: null, sortOrder: 400 },
     { id: 'menu-approval-pending', parentId: 'menu-approvals', name: '待审批', path: '/approvals/pending', icon: null, sortOrder: 10 },
     { id: 'menu-production', parentId: null, name: '生产', path: null, icon: null, sortOrder: 500 },
     { id: 'menu-production-tasks', parentId: 'menu-production', name: '任务管理', path: '/production/tasks', icon: null, sortOrder: 10 },
     { id: 'menu-production-my-tasks', parentId: 'menu-production', name: '我的任务', path: '/production/my-tasks', icon: null, sortOrder: 20 },
     { id: 'menu-quality', parentId: null, name: '质量', path: null, icon: null, sortOrder: 600 },
     { id: 'menu-quality-checks', parentId: 'menu-quality', name: '质检列表', path: '/quality/checks', icon: null, sortOrder: 10 },
-    { id: 'menu-receivables', parentId: null, name: '财务', path: null, icon: null, sortOrder: 700 },
+    { id: 'menu-receivables', parentId: null, name: '财务管理', path: null, icon: null, sortOrder: 700 },
     { id: 'menu-receivable-list', parentId: 'menu-receivables', name: '应收管理', path: '/receivables', icon: null, sortOrder: 10 },
   ];
   for (const m of menuData) {
     await prisma.menus.upsert({
       where: { id: m.id },
-      update: {},
+      update: {
+        parentId: m.parentId,
+        name: m.name,
+        path: m.path,
+        icon: m.icon,
+        sortOrder: m.sortOrder,
+      },
       create: m,
     });
   }
@@ -172,8 +180,8 @@ async function main() {
   await prisma.role_menus.deleteMany();
   const roleMenuMap: Record<string, string[]> = {
     'role-admin': [],
-    'role-boss': ['menu-dashboard','menu-boss','menu-board','menu-approvals','menu-approval-pending','menu-receivables','menu-receivable-list'],
-    'role-pm': ['menu-dashboard','menu-board','menu-projects','menu-project-list','menu-customers','menu-customer-list','menu-quotations','menu-quotation-list','menu-production','menu-production-tasks','menu-quality','menu-quality-checks'],
+    'role-boss': ['menu-dashboard','menu-boss','menu-board','menu-business','menu-customer-list','menu-project-list','menu-approvals','menu-approval-pending','menu-receivables','menu-receivable-list'],
+    'role-pm': ['menu-dashboard','menu-board','menu-business','menu-customer-list','menu-project-list','menu-project-new'],
     'role-designer': ['menu-dashboard','menu-board','menu-production','menu-production-my-tasks'],
     'role-leader': ['menu-dashboard','menu-board','menu-production','menu-production-tasks','menu-production-my-tasks'],
     'role-worker': ['menu-dashboard','menu-production','menu-production-my-tasks'],
