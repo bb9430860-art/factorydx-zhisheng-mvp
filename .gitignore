@@ -6,3 +6,5 @@ dist
 .turbo
 pnpm-store
 *.tsbuildinfo
+.pnpm-store/
+.claude/
